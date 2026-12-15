@@ -3,207 +3,278 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DepEd Field Directory</title>
-  <!-- SheetJS (XLSX.js) -->
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <title>DepEd Field Directory — All, Region &amp; Division</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --bg: #f4f6f9;
       --surface: #ffffff;
-      --surface-alt: #f1f4f8;
-      --border: #d5dce5;
-      --text: #16202a;
-      --muted: #556575;
-      --primary: #0b3c6d;
-      --primary-hover: #082c50;
-      --accent: #b45309;
-      --radius: 8px;
+      --row-alt: #f1f5f9;
+      --row-hover: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --border: #e2e8f0;
+      --accent-bg: #eff6ff;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
     body {
-      margin: 0;
-      padding: 20px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
       color: var(--text);
-      line-height: 1.45;
+      line-height: 1.5;
+      padding: 2rem 1rem;
     }
 
     .container {
-      max-width: 1360px;
+      max-width: 1400px;
       margin: 0 auto;
-    }
-
-    /* Enlarged Header Box */
-    .header-box {
-      background: linear-gradient(135deg, #082c50 0%, #0b3c6d 65%, #125291 100%);
-      color: #ffffff;
-      padding: 28px 32px;
-      border-radius: var(--radius);
-      box-shadow: 0 4px 14px rgba(11, 60, 109, 0.16);
-      margin-bottom: 18px;
-    }
-
-    .header-box h1 {
-      margin: 0 0 6px 0;
-      font-size: clamp(1.85rem, 3.4vw, 2.75rem);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .header-box .as-of {
-      font-style: italic;
-      font-size: 1.05rem;
-      color: #e2ecf7;
-    }
-
-    /* Controls & History Bar */
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px 18px;
-      margin-bottom: 16px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
 
     .top-bar {
       display: flex;
+      justify-content: flex-end;
+      margin-bottom: 0.75rem;
+    }
+
+    .header-actions {
+      display: flex;
       flex-wrap: wrap;
-      gap: 14px;
+      gap: 0.5rem;
+    }
+
+    .view-bar {
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
+      gap: 0.75rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1.15rem;
     }
 
     .view-tabs {
-      display: inline-flex;
-      background: var(--surface-alt);
-      padding: 4px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      gap: 4px;
-    }
-
-    .view-tab {
-      border: none;
-      background: transparent;
-      color: var(--text);
-      padding: 7px 14px;
-      border-radius: 4px;
-      font-weight: 600;
-      font-size: 0.92rem;
-      cursor: pointer;
-    }
-
-    .view-tab.active {
-      background: var(--primary);
-      color: #ffffff;
-    }
-
-    .history-controls {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 0.45rem;
       align-items: center;
     }
 
-    .history-controls label {
-      font-size: 0.88rem;
+    .view-label {
+      font-size: 0.85rem;
       font-weight: 600;
       color: var(--muted);
+      margin-right: 0.25rem;
     }
 
-    select,
-    input[type="text"] {
-      height: 36px;
-      padding: 0 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.92rem;
-      background: #ffffff;
+    .view-btn {
+      padding: 0.45rem 0.95rem;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
       color: var(--text);
-    }
-
-    select:disabled {
-      background: #eef2f6;
-      color: #8795a1;
-      cursor: not-allowed;
-    }
-
-    button {
-      height: 36px;
-      padding: 0 14px;
-      border-radius: 6px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
-      border: 1px solid transparent;
-      transition: background-color 0.15s ease;
+      transition: all 0.15s ease;
     }
 
-    .btn-primary {
+    .view-btn:hover {
+      background: #f8fafc;
+    }
+
+    .view-btn.active {
       background: var(--primary);
-      color: #ffffff;
+      border-color: var(--primary);
+      color: #fff;
     }
 
-    .btn-primary:hover {
-      background: var(--primary-hover);
-    }
-
-    .btn-secondary {
-      background: #ffffff;
-      color: var(--text);
-      border-color: var(--border);
-    }
-
-    .btn-secondary:hover {
-      background: var(--surface-alt);
-    }
-
-    .filters-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-      align-items: end;
-    }
-
-    .field {
+    .upload-box {
+      background: var(--surface);
+      border: 2px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
       display: flex;
-      flex-direction: column;
-      gap: 5px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      margin-bottom: 1.15rem;
+      transition: border-color 0.2s, background-color 0.2s;
     }
 
-    .field label {
-      font-size: 0.82rem;
+    .upload-box.dragover {
+      border-color: var(--primary);
+      background-color: var(--accent-bg);
+    }
+
+    .title-block h1 {
+      font-size: 2.35rem;
       font-weight: 700;
+      line-height: 1.15;
+      color: var(--text);
+    }
+
+    .title-block p {
+      color: var(--muted);
+      font-size: 1.15rem;
+      font-style: italic;
+      margin-top: 0.25rem;
+    }
+
+    .upload-panel-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: flex-end;
+      margin-left: auto;
+    }
+
+    .history-field {
+      min-width: 210px;
+    }
+
+    .history-field label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--muted);
+      margin-bottom: 0.25rem;
     }
 
-    .meta-bar {
+    .history-field select {
+      width: 100%;
+      padding: 0.5rem 0.7rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 0.86rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .history-field select:focus {
+      outline: 2px solid rgba(29, 78, 216, 0.25);
+      border-color: var(--primary);
+    }
+
+    .btn {
+      background-color: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 0.55rem 1.05rem;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background-color: #cbd5e1;
+    }
+
+    #fileInput {
+      display: none;
+    }
+
+    .controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.1rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.85rem;
+      align-items: end;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 0.52rem 0.72rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: 2px solid rgba(29, 78, 216, 0.25);
+      border-color: var(--primary);
+    }
+
+    .status-bar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-      font-size: 0.9rem;
+      gap: 0.75rem;
+      margin-bottom: 0.8rem;
+      font-size: 0.88rem;
       color: var(--muted);
     }
 
-    /* Table & Alternating Gray Rows */
+    .sheet-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .sheet-tab {
+      padding: 0.32rem 0.72rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .sheet-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
     .table-wrap {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: 10px;
       overflow-x: auto;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
@@ -211,681 +282,1244 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 920px;
+      text-align: left;
+      font-size: 0.88rem;
     }
 
-    thead th {
-      background: #e9eef5;
-      color: var(--text);
-      font-weight: 700;
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      text-align: left;
-      padding: 11px 12px;
-      border-bottom: 2px solid var(--border);
+    thead {
+      background-color: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      padding: 0.72rem 0.95rem;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      user-select: none;
       white-space: nowrap;
     }
 
-    tbody td {
-      padding: 10px 12px;
-      border-bottom: 1px solid #e5e9f0;
-      vertical-align: top;
-      font-size: 0.92rem;
+    th:hover {
+      background-color: #f1f5f9;
     }
 
-    /* Alternating gray rows */
-    tbody tr:nth-child(even) {
-      background-color: #eef1f5;
+    th .sort-arrow {
+      margin-left: 0.35rem;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    td {
+      padding: 0.68rem 0.95rem;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+      white-space: pre-line;
+    }
+
+    /* Small leftmost row-number column */
+    th[data-col="#"],
+    td[data-col="#"] {
+      width: 3.5rem;
+      min-width: 3.5rem;
+      max-width: 3.5rem;
+      text-align: right;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      cursor: default;
+      white-space: nowrap;
+    }
+
+    th[data-col="#"]:hover {
+      background-color: transparent;
+    }
+
+    /* Match "All" view sizing when in All view */
+    table[data-view="all"] th[data-col="Region"],
+    table[data-view="all"] td[data-col="Region"],
+    table[data-view="all"] th[data-col="Division"],
+    table[data-view="all"] td[data-col="Division"] {
+      min-width: 0;
+      width: auto;
+      max-width: none;
+      white-space: normal;
+    }
+
+    /* Region and Division wrap naturally outside All view */
+    table:not([data-view="all"]) th[data-col="Region"],
+    table:not([data-view="all"]) td[data-col="Region"] {
+      min-width: 9rem;
+      white-space: normal;
+    }
+
+    table:not([data-view="all"]) th[data-col="Division"],
+    table:not([data-view="all"]) td[data-col="Division"] {
+      min-width: 8rem;
+      white-space: normal;
+    }
+
+    /* Regional Director and Superintendent keep min-width while allowing stacked lines */
+    th[data-col="Regional Director"],
+    td[data-col="Regional Director"] {
+      min-width: 13rem;
+      white-space: pre-line;
+    }
+
+    th[data-col="Superintendent"],
+    td[data-col="Superintendent"] {
+      min-width: 15rem;
+      white-space: pre-line;
+    }
+
+    /* Multi-line stacked assistants inside one cell */
+    td[data-col="Assistant Regional Director"],
+    td[data-col="Assistant Superintendent/s"] {
+      min-width: 16rem;
+      white-space: pre-line;
     }
 
     tbody tr:nth-child(odd) {
-      background-color: #ffffff;
+      background-color: var(--surface);
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: var(--row-alt);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
     }
 
     tbody tr:hover {
-      background-color: #e1e8f0;
-    }
-
-    .num-col {
-      width: 54px;
-      font-weight: 700;
-      color: var(--muted);
-      text-align: center;
-    }
-
-    .stacked-list {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .stacked-item {
-      padding: 2px 0;
-    }
-
-    .stacked-item + .stacked-item {
-      border-top: 1px dashed #cbd5e1;
-      padding-top: 4px;
+      background-color: var(--row-hover);
     }
 
     .empty-state {
-      padding: 36px 20px;
       text-align: center;
+      padding: 2.25rem 1rem;
       color: var(--muted);
-      font-size: 0.98rem;
-    }
-
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip: rect(0 0 0 0);
-      white-space: nowrap;
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <header class="header-box">
-      <h1>DepEd Field Directory</h1>
-      <div class="as-of" id="headerAsOf">as of December 15, 2026</div>
-    </header>
-
-    <section class="panel" aria-label="Directory controls and filters">
-      <div class="top-bar">
-        <div class="view-tabs" role="tablist" aria-label="Directory View">
-          <button type="button" class="view-tab active" data-view="all" role="tab" aria-selected="true">All</button>
-          <button type="button" class="view-tab" data-view="region" role="tab" aria-selected="false">Region</button>
-          <button type="button" class="view-tab" data-view="division" role="tab" aria-selected="false">Division</button>
-        </div>
-
-        <div class="history-controls">
-          <label for="historySelect">Database History (As of [date]):</label>
-          <select id="historySelect" aria-label="Database History"></select>
-
-          <button type="button" class="btn-primary" id="updateDbBtn">Update Database</button>
-          <input type="file" id="xlsxFileInput" accept=".xlsx,.xls,.csv" class="sr-only" />
-
-          <button type="button" class="btn-secondary" id="exportCsvBtn">Export CSV</button>
-        </div>
+    <div class="top-bar">
+      <div class="header-actions">
+        <button type="button" class="btn btn-secondary" id="exportCsvBtn">Export CSV</button>
+        <button type="button" class="btn btn-secondary" id="resetFiltersBtn">Reset Filters</button>
       </div>
+    </div>
 
-      <div class="filters-grid">
-        <div class="field">
-          <label for="regionFilter">Region</label>
-          <select id="regionFilter">
-            <option value="">All Regions</option>
+    <div class="upload-box" id="dropZone">
+      <div class="title-block">
+        <h1>DepEd Field Directory</h1>
+        <p id="asOfSubtitle">as of [date]</p>
+      </div>
+      <div class="upload-panel-controls">
+        <div class="history-field">
+          <label for="databaseHistorySelect">Database History</label>
+          <select id="databaseHistorySelect" aria-label="Switch between loaded databases by as of date">
+            <option value="">No databases loaded yet</option>
           </select>
         </div>
-
-        <div class="field">
-          <label for="divisionFilter">Schools Division</label>
-          <select id="divisionFilter" disabled>
-            <option value="">All Divisions</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="searchFilter">Search Official / Office</label>
-          <input type="text" id="searchFilter" placeholder="Name, title, email, or division..." />
-        </div>
-
-        <div class="field">
-          <label>&nbsp;</label>
-          <button type="button" class="btn-secondary" id="resetFiltersBtn">Reset Filters</button>
+        <div>
+          <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" />
+          <button type="button" class="btn" id="uploadBtn">Update Database</button>
         </div>
       </div>
+    </div>
+
+    <nav class="view-bar" aria-label="Category filter views">
+      <div class="view-tabs">
+        <span class="view-label">Filter View:</span>
+        <button type="button" class="view-btn active" data-view="all">All</button>
+        <button type="button" class="view-btn" data-view="region">Region</button>
+        <button type="button" class="view-btn" data-view="division">Division</button>
+      </div>
+      <div id="viewHint" style="font-size: 0.82rem; color: var(--muted);">
+        All view: showing extracted Region and Division records
+      </div>
+    </nav>
+
+    <section class="controls" aria-label="Search and dropdown filters">
+      <div class="field">
+        <label for="globalSearch">Search Current View</label>
+        <input type="text" id="globalSearch" placeholder="Search region, director, division, contact..." />
+      </div>
+      <div id="dynamicFilters" style="display: contents;"></div>
     </section>
 
-    <div class="meta-bar">
-      <div id="statusSummary">Showing 0 records</div>
-      <div id="viewHint">View: All Field Offices</div>
+    <div class="status-bar">
+      <div id="recordCount">Showing 0 records</div>
+      <div class="sheet-tabs" id="sheetTabs"></div>
     </div>
 
     <div class="table-wrap">
       <table>
-        <thead>
-          <tr id="tableHeadRow"></tr>
-        </thead>
+        <thead id="tableHead"></thead>
         <tbody id="tableBody"></tbody>
       </table>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "deped_field_directory_snapshots_v1";
-    // Update this path to match your workbook location (for example, "./deped_directory.xlsx" or "./data/deped_directory.xlsx")
-    const DEFAULT_WORKBOOK_PATH = "./data/deped_directory.xlsx";
+    // Primary preloaded workbook path in the repo/folder, plus common fallbacks if renamed/moved
+    const PRELOADED_EXCEL_FILE = "field-directory.xlsx";
+    const PRELOADED_EXCEL_CANDIDATES = [
+      PRELOADED_EXCEL_FILE,
+      "data/deped_directory.xlsx",
+      "deped_directory.xlsx"
+    ];
+    const HISTORY_STORAGE_KEY = "deped_field_directory_history_v1";
 
-    const SAMPLE_SNAPSHOTS = [
-      {
-        asOf: "December 15, 2026",
-        rows: [
-          {
-            region: "NCR",
-            division: "Regional Office - NCR",
-            officeType: "Regional Office",
-            officials: "Juan Dela Cruz, CESO IV, Regional Director, ; Maria Santos, CESO V, Assistant Regional Director,",
-            contact: "ncr@deped.gov.ph"
-          },
-          {
-            region: "NCR",
-            division: "Makati City",
-            officeType: "Division Office",
-            officials: "Ana Reyes, CESO VI, Schools Division Superintendent, ; Pedro Mendoza, Assistant Schools Division Superintendent,",
-            contact: "sdo.makati@deped.gov.ph"
-          },
-          {
-            region: "NCR",
-            division: "Quezon City",
-            officeType: "Division Office",
-            officials: "Elena Bautista, CESO V, Schools Division Superintendent,",
-            contact: "sdo.quezoncity@deped.gov.ph"
-          },
-          {
-            region: "Region IV-A (CALABARZON)",
-            division: "Regional Office - IV-A",
-            officeType: "Regional Office",
-            officials: "Roberto Lim, CESO III, Regional Director, ; Carla Navarro, CESO V, Assistant Regional Director,",
-            contact: "region4a@deped.gov.ph"
-          },
-          {
-            region: "Region IV-A (CALABARZON)",
-            division: "Cavite Province",
-            officeType: "Division Office",
-            officials: "Ramon Aquino, CESO VI, Schools Division Superintendent, ; Liza Villanueva, Assistant Schools Division Superintendent,",
-            contact: "cavite@deped.gov.ph"
-          }
-        ]
-      },
-      {
-        asOf: "September 30, 2026",
-        rows: [
-          {
-            region: "NCR",
-            division: "Regional Office - NCR",
-            officeType: "Regional Office",
-            officials: "Juan Dela Cruz, CESO IV, Regional Director,",
-            contact: "ncr@deped.gov.ph"
-          },
-          {
-            region: "NCR",
-            division: "Makati City",
-            officeType: "Division Office",
-            officials: "Ana Reyes, CESO VI, Schools Division Superintendent,",
-            contact: "sdo.makati@deped.gov.ph"
-          }
-        ]
-      }
+    const REGION_COLUMNS = [
+      "Region",
+      "Regional Director",
+      "Assistant Regional Director",
+      "Headquarters & Contact"
     ];
 
-    const state = {
-      snapshots: [],
-      activeIndex: 0,
-      view: "all", // 'all' | 'region' | 'division'
-      region: "",
-      division: "",
-      search: ""
-    };
+    const DIVISION_COLUMNS = [
+      "Region",
+      "Division",
+      "Superintendent",
+      "Assistant Superintendent/s",
+      "Headquarters & Contact"
+    ];
 
-    const el = {
-      headerAsOf: document.getElementById("headerAsOf"),
-      historySelect: document.getElementById("historySelect"),
-      updateDbBtn: document.getElementById("updateDbBtn"),
-      xlsxFileInput: document.getElementById("xlsxFileInput"),
-      exportCsvBtn: document.getElementById("exportCsvBtn"),
-      regionFilter: document.getElementById("regionFilter"),
-      divisionFilter: document.getElementById("divisionFilter"),
-      searchFilter: document.getElementById("searchFilter"),
-      resetFiltersBtn: document.getElementById("resetFiltersBtn"),
-      statusSummary: document.getElementById("statusSummary"),
-      viewHint: document.getElementById("viewHint"),
-      tableHeadRow: document.getElementById("tableHeadRow"),
-      tableBody: document.getElementById("tableBody")
-    };
+    const ALL_COLUMNS = [
+      "Category",
+      "Region",
+      "Division",
+      "Regional Director",
+      "Assistant Regional Director",
+      "Superintendent",
+      "Assistant Superintendent/s",
+      "Headquarters & Contact"
+    ];
 
-    // Strip trailing commas, semicolons, and extra spaces on each item and overall string
-    function cleanTrailingPunctuation(val) {
-      return String(val ?? "")
-        .replace(/[\s,;]+$/g, "")
-        .replace(/^[\s,;]+/g, "")
+    const EXCLUDED_FILTER_COLUMNS = new Set([
+      "Headquarters & Contact"
+    ]);
+
+    let workbook = null;
+    let databaseHistory = [];
+    let activeHistoryId = null;
+    let isUsingUploadedOverride = false;
+    let currentSheetName = null;
+    let currentView = "all";
+    let allParsedRecords = [];
+    let viewRows = [];
+    let visibleColumns = ALL_COLUMNS;
+    let displayedRows = [];
+    let sortState = { key: null, direction: "asc" };
+    let columnFilters = {};
+    let filterSelectMap = {};
+
+    const fileInput = document.getElementById("fileInput");
+    const uploadBtn = document.getElementById("uploadBtn");
+    const databaseHistorySelect = document.getElementById("databaseHistorySelect");
+    const dropZone = document.getElementById("dropZone");
+    const asOfSubtitle = document.getElementById("asOfSubtitle");
+    const viewButtons = document.querySelectorAll(".view-btn");
+    const viewHint = document.getElementById("viewHint");
+    const globalSearch = document.getElementById("globalSearch");
+    const dynamicFilters = document.getElementById("dynamicFilters");
+    const sheetTabs = document.getElementById("sheetTabs");
+    const recordCount = document.getElementById("recordCount");
+    const tableHead = document.getElementById("tableHead");
+    const tableBody = document.getElementById("tableBody");
+    const resetFiltersBtn = document.getElementById("resetFiltersBtn");
+    const exportCsvBtn = document.getElementById("exportCsvBtn");
+
+    uploadBtn.addEventListener("click", () => fileInput.click());
+
+    fileInput.addEventListener("change", (e) => {
+      if (e.target.files.length > 0) handleFile(e.target.files[0]);
+      fileInput.value = "";
+    });
+
+    databaseHistorySelect.addEventListener("change", (e) => {
+      const selectedId = e.target.value;
+      if (!selectedId) return;
+      const entry = databaseHistory.find((item) => item.id === selectedId);
+      if (entry) {
+        activateHistoryEntry(entry);
+      }
+    });
+
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.classList.add("dragover");
+    });
+
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("dragover");
+      if (e.dataTransfer.files.length > 0) handleFile(e.dataTransfer.files[0]);
+    });
+
+    viewButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentView = btn.dataset.view;
+        viewButtons.forEach((b) => b.classList.toggle("active", b === btn));
+        applyView();
+      });
+    });
+
+    globalSearch.addEventListener("input", applySearchSortAndRender);
+
+    resetFiltersBtn.addEventListener("click", () => {
+      globalSearch.value = "";
+      columnFilters = {};
+      sortState = { key: null, direction: "asc" };
+      refreshFilterDropdowns();
+      applySearchSortAndRender();
+    });
+
+    exportCsvBtn.addEventListener("click", exportFilteredCsv);
+
+    function stripTrailingCommas(text) {
+      return String(text || "")
+        .split(/\r?\n/)
+        .map((line) => line.replace(/[\s,;]+$/g, "").trim())
+        .join("\n")
         .trim();
     }
 
-    // Parse stacked SDS/ASDS or officials separated by semicolon or newline, stripping trailing commas
-    function parseStackedOfficials(rawValue) {
-      const cleaned = cleanTrailingPunctuation(rawValue);
-      if (!cleaned) return [];
-      return cleaned
-        .split(/\r?\n|;/)
-        .map((part) => cleanTrailingPunctuation(part))
-        .filter(Boolean);
+    function formatDropdownAsOfLabel(rawAsOf, fallbackFileName = "") {
+      const match = String(rawAsOf || "").match(/\bas\s+of\s+(.+)/i);
+      if (match && match[1].trim()) {
+        return `As of ${stripTrailingCommas(match[1].trim())}`;
+      }
+      return fallbackFileName || "As of [date]";
     }
 
-    function normalizeRow(raw) {
-      const region = cleanTrailingPunctuation(raw.Region ?? raw.region ?? "");
-      const division = cleanTrailingPunctuation(raw.Division ?? raw["Schools Division"] ?? raw.division ?? "");
-      const officeType = cleanTrailingPunctuation(
-        raw["Office Type"] ?? raw.officeType ?? (division.toLowerCase().includes("regional office") ? "Regional Office" : "Division Office")
-      );
-      const rawOfficials =
-        raw["Regional Office SDS/ASDS"] ??
-        raw["SDS/ASDS"] ??
-        raw.Officials ??
-        raw.officials ??
-        "";
-      const officialsList = parseStackedOfficials(rawOfficials);
-      const contact = cleanTrailingPunctuation(raw.Contact ?? raw.Email ?? raw.contact ?? "");
-
-      return {
-        region,
-        division,
-        officeType,
-        officialsList,
-        officialsText: officialsList.join(" | "),
-        contact
-      };
+    function serializeWorkbook(wb) {
+      return XLSX.write(wb, { bookType: "xlsx", type: "base64" });
     }
 
-    function loadSnapshotsFromStorage() {
+    function deserializeWorkbook(base64Str) {
+      return XLSX.read(base64Str, { type: "base64", cellDates: false });
+    }
+
+    function saveHistoryToStorage() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            return parsed;
-          }
+        const serializable = databaseHistory.map((item) => ({
+          id: item.id,
+          sourceLabel: item.sourceLabel,
+          asOfLabel: item.asOfLabel,
+          dropdownLabel: item.dropdownLabel,
+          isOverride: Boolean(item.isOverride),
+          wbBase64: item.wbBase64 || serializeWorkbook(item.wb)
+        }));
+        localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(serializable));
+      } catch (err) {
+        console.warn("Could not persist database history:", err);
+      }
+    }
+
+    function loadHistoryFromStorage() {
+      try {
+        const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || parsed.length === 0) return false;
+
+        databaseHistory = parsed
+          .filter((item) => item && item.wbBase64)
+          .map((item) => ({
+            id: item.id,
+            wb: deserializeWorkbook(item.wbBase64),
+            wbBase64: item.wbBase64,
+            sourceLabel: item.sourceLabel,
+            asOfLabel: item.asOfLabel,
+            dropdownLabel: item.dropdownLabel,
+            isOverride: Boolean(item.isOverride)
+          }));
+
+        if (databaseHistory.length > 0) {
+          const latestOverride = [...databaseHistory].reverse().find((i) => i.isOverride);
+          const initialEntry = latestOverride || databaseHistory[databaseHistory.length - 1];
+          activateHistoryEntry(initialEntry, false);
+          return true;
         }
       } catch (err) {
-        console.warn("Could not read saved snapshots:", err);
+        console.warn("Could not restore saved database history:", err);
       }
-      return SAMPLE_SNAPSHOTS;
+      return false;
     }
 
-    function saveSnapshotsToStorage() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.snapshots));
-      } catch (err) {
-        console.warn("Could not persist snapshots:", err);
-      }
-    }
-
-    async function tryFetchDefaultWorkbook() {
-      try {
-        const res = await fetch(encodeURI(DEFAULT_WORKBOOK_PATH), { cache: "no-store" });
-        if (!res.ok) return;
-        const buf = await res.arrayBuffer();
-        const wb = XLSX.read(buf, { type: "array" });
-        const firstSheet = wb.Sheets[wb.SheetNames[0]];
-        const jsonRows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
-        if (jsonRows.length > 0) {
-          const normalized = jsonRows.map(normalizeRow).filter((r) => r.region || r.division);
-          const dateMatch = wb.SheetNames[0].match(/(\w+\s+\d{1,2},\s+\d{4}|\d{4}-\d{2}-\d{2})/);
-          const asOfLabel = dateMatch ? dateMatch[1] : new Date().toLocaleDateString("en-US", {
-            month: "long",
-            day: "numeric",
-            year: "numeric"
-          });
-          if (!localStorage.getItem(STORAGE_KEY) && normalized.length > 0) {
-            state.snapshots = [{ asOf: asOfLabel, rows: normalized }];
-            saveSnapshotsToStorage();
-          }
-        }
-      } catch (_) {
-        // Fallback to built-in sample snapshots when running locally or if file path is not found
-      }
-    }
-
-    function currentSnapshot() {
-      return state.snapshots[state.activeIndex] || { asOf: "N/A", rows: [] };
-    }
-
-    function renderHistoryDropdown() {
-      el.historySelect.innerHTML = "";
-      state.snapshots.forEach((snap, idx) => {
+    function renderDatabaseHistoryDropdown() {
+      databaseHistorySelect.innerHTML = "";
+      if (databaseHistory.length === 0) {
         const opt = document.createElement("option");
-        opt.value = String(idx);
-        opt.textContent = `As of ${snap.asOf}`;
-        if (idx === state.activeIndex) opt.selected = true;
-        el.historySelect.appendChild(opt);
-      });
-      el.headerAsOf.textContent = `as of ${currentSnapshot().asOf}`;
-    }
-
-    function populateRegionFilter() {
-      const rows = currentSnapshot().rows;
-      const regions = Array.from(new Set(rows.map((r) => r.region).filter(Boolean))).sort((a, b) =>
-        a.localeCompare(b)
-      );
-
-      el.regionFilter.innerHTML = `<option value="">All Regions</option>`;
-      regions.forEach((reg) => {
-        const opt = document.createElement("option");
-        opt.value = reg;
-        opt.textContent = reg;
-        if (reg === state.region) opt.selected = true;
-        el.regionFilter.appendChild(opt);
-      });
-
-      if (state.region && !regions.includes(state.region)) {
-        state.region = "";
-        el.regionFilter.value = "";
-      }
-
-      populateDivisionFilter();
-    }
-
-    function populateDivisionFilter() {
-      const rows = currentSnapshot().rows;
-      if (!state.region) {
-        state.division = "";
-        el.divisionFilter.innerHTML = `<option value="">All Divisions</option>`;
-        el.divisionFilter.disabled = true;
+        opt.value = "";
+        opt.textContent = "No databases loaded yet";
+        databaseHistorySelect.appendChild(opt);
         return;
       }
 
-      const divisions = Array.from(
-        new Set(
-          rows
-            .filter((r) => r.region === state.region)
-            .map((r) => r.division)
-            .filter(Boolean)
-        )
-      ).sort((a, b) => a.localeCompare(b));
+      const labelCounts = new Map();
+      databaseHistory.forEach((entry) => {
+        labelCounts.set(entry.dropdownLabel, (labelCounts.get(entry.dropdownLabel) || 0) + 1);
+      });
 
-      el.divisionFilter.disabled = false;
-      el.divisionFilter.innerHTML = `<option value="">All Divisions</option>`;
-      divisions.forEach((div) => {
+      const seenCounts = new Map();
+      const ordered = [...databaseHistory].reverse();
+      ordered.forEach((entry) => {
         const opt = document.createElement("option");
-        opt.value = div;
-        opt.textContent = div;
-        if (div === state.division) opt.selected = true;
-        el.divisionFilter.appendChild(opt);
-      });
-
-      if (state.division && !divisions.includes(state.division)) {
-        state.division = "";
-        el.divisionFilter.value = "";
-      }
-    }
-
-    function getFilteredRows() {
-      const q = state.search.trim().toLowerCase();
-      return currentSnapshot().rows.filter((row) => {
-        if (state.view === "region" && row.officeType.toLowerCase().includes("division")) {
-          if (state.region) {
-            if (row.region !== state.region) return false;
-          } else if (!row.officeType.toLowerCase().includes("regional")) {
-            return false;
-          }
-        } else if (state.view === "division") {
-          if (row.officeType.toLowerCase().includes("regional") && !state.region) {
-            return false;
-          }
+        opt.value = entry.id;
+        const totalWithLabel = labelCounts.get(entry.dropdownLabel) || 1;
+        const idxFromStart = databaseHistory.findIndex((item) => item.id === entry.id) + 1;
+        if (totalWithLabel > 1) {
+          const prevSeen = seenCounts.get(entry.dropdownLabel) || 0;
+          seenCounts.set(entry.dropdownLabel, prevSeen + 1);
+          opt.textContent = `${entry.dropdownLabel} (#${idxFromStart})`;
+        } else {
+          opt.textContent = entry.dropdownLabel;
         }
-
-        if (state.region && row.region !== state.region) return false;
-        if (state.division && row.division !== state.division) return false;
-
-        if (q) {
-          const hay = `${row.region} ${row.division} ${row.officeType} ${row.officialsText} ${row.contact}`.toLowerCase();
-          if (!hay.includes(q)) return false;
+        if (entry.id === activeHistoryId) {
+          opt.selected = true;
         }
-        return true;
+        databaseHistorySelect.appendChild(opt);
       });
     }
 
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
+    function recordWorkbookInHistory(wb, sourceLabel, isOverride, shouldActivate = true) {
+      const asOfLabel = extractAsOfDate(wb, sourceLabel);
+      const dropdownLabel = formatDropdownAsOfLabel(asOfLabel, sourceLabel);
+      const wbBase64 = serializeWorkbook(wb);
+      const existingIndex = databaseHistory.findIndex(
+        (item) => item.sourceLabel === sourceLabel && item.asOfLabel === asOfLabel
+      );
 
-    function renderStackedOfficials(list) {
-      if (!list || list.length === 0) return "<span style='color:#8795a1;'>—</span>";
-      return `<div class="stacked-list">${list
-        .map((item) => `<div class="stacked-item">${escapeHtml(item)}</div>`)
-        .join("")}</div>`;
-    }
-
-    function renderTable() {
-      const rows = getFilteredRows();
-      const snap = currentSnapshot();
-      el.headerAsOf.textContent = `as of ${snap.asOf}`;
-
-      const viewLabels = {
-        all: "View: All Offices",
-        region: "View: Regional Offices",
-        division: "View: Schools Divisions"
-      };
-      el.viewHint.textContent = viewLabels[state.view] || "View: All Offices";
-      el.statusSummary.textContent = `Showing ${rows.length} of ${snap.rows.length} records (As of ${snap.asOf})`;
-
-      if (state.view === "region") {
-        el.tableHeadRow.innerHTML = `
-          <th class="num-col">#</th>
-          <th>Region</th>
-          <th>Regional Office / Scope</th>
-          <th>Regional Office SDS / ASDS &amp; Officials</th>
-          <th>Contact</th>
-        `;
-      } else if (state.view === "division") {
-        el.tableHeadRow.innerHTML = `
-          <th class="num-col">#</th>
-          <th>Schools Division</th>
-          <th>Region</th>
-          <th>SDS / ASDS (Stacked)</th>
-          <th>Contact</th>
-        `;
+      let entry;
+      if (existingIndex !== -1) {
+        entry = {
+          ...databaseHistory[existingIndex],
+          wb,
+          wbBase64,
+          asOfLabel,
+          dropdownLabel,
+          isOverride: databaseHistory[existingIndex].isOverride || isOverride
+        };
+        databaseHistory[existingIndex] = entry;
       } else {
-        el.tableHeadRow.innerHTML = `
-          <th class="num-col">#</th>
-          <th>Region</th>
-          <th>Division / Office</th>
-          <th>Office Type</th>
-          <th>Regional Office SDS / ASDS (Stacked)</th>
-          <th>Contact</th>
-        `;
+        entry = {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          wb,
+          wbBase64,
+          sourceLabel,
+          asOfLabel,
+          dropdownLabel,
+          isOverride
+        };
+        databaseHistory.push(entry);
       }
 
-      if (rows.length === 0) {
-        const colCount = el.tableHeadRow.children.length || 6;
-        el.tableBody.innerHTML = `<tr><td colspan="${colCount}" class="empty-state">No matching records found for the current filters.</td></tr>`;
-        return;
+      saveHistoryToStorage();
+
+      if (shouldActivate) {
+        activateHistoryEntry(entry, false);
+      } else {
+        renderDatabaseHistoryDropdown();
       }
-
-      el.tableBody.innerHTML = rows
-        .map((row, idx) => {
-          const rowNum = idx + 1;
-          if (state.view === "region") {
-            return `
-              <tr>
-                <td class="num-col">${rowNum}</td>
-                <td><strong>${escapeHtml(row.region)}</strong></td>
-                <td>${escapeHtml(row.division)}</td>
-                <td>${renderStackedOfficials(row.officialsList)}</td>
-                <td>${escapeHtml(row.contact)}</td>
-              </tr>
-            `;
-          }
-          if (state.view === "division") {
-            return `
-              <tr>
-                <td class="num-col">${rowNum}</td>
-                <td><strong>${escapeHtml(row.division)}</strong></td>
-                <td>${escapeHtml(row.region)}</td>
-                <td>${renderStackedOfficials(row.officialsList)}</td>
-                <td>${escapeHtml(row.contact)}</td>
-              </tr>
-            `;
-          }
-          return `
-            <tr>
-              <td class="num-col">${rowNum}</td>
-              <td>${escapeHtml(row.region)}</td>
-              <td><strong>${escapeHtml(row.division)}</strong></td>
-              <td>${escapeHtml(row.officeType)}</td>
-              <td>${renderStackedOfficials(row.officialsList)}</td>
-              <td>${escapeHtml(row.contact)}</td>
-            </tr>
-          `;
-        })
-        .join("");
     }
 
-    function exportCsv() {
-      const rows = getFilteredRows();
-      const snap = currentSnapshot();
-      const csvRows = [
-        ["#", "As Of", "View", "Region", "Division / Office", "Office Type", "SDS / ASDS Officials", "Contact"]
-      ];
+    function activateHistoryEntry(entry, persist = true) {
+      workbook = entry.wb;
+      activeHistoryId = entry.id;
+      isUsingUploadedOverride = entry.isOverride;
+      asOfSubtitle.textContent = entry.asOfLabel;
+      if (persist) saveHistoryToStorage();
+      renderDatabaseHistoryDropdown();
+      renderSheetTabs();
 
-      rows.forEach((r, i) => {
-        csvRows.push([
-          i + 1,
-          snap.asOf,
-          state.view,
-          r.region,
-          r.division,
-          r.officeType,
-          r.officialsList.join(" / "),
-          r.contact
-        ]);
-      });
-
-      const csvContent = csvRows
-        .map((cols) =>
-          cols
-            .map((cell) => {
-              const str = String(cell ?? "");
-              return /[",\n\r]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
-            })
-            .join(",")
-        )
-        .join("\r\n");
-
-      const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      const safeDate = snap.asOf.replace(/[^a-zA-Z0-9_-]+/g, "_");
-      a.href = url;
-      a.download = `deped-field-directory-${state.view}-${safeDate}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      const preferredSheet = workbook.SheetNames.includes("Field Directory")
+        ? "Field Directory"
+        : workbook.SheetNames[0];
+      loadSheet(preferredSheet);
     }
 
-    function handleFileUpload(file) {
-      if (!file) return;
+    function handleFile(file) {
       const reader = new FileReader();
       reader.onload = (e) => {
-        try {
-          const data = new Uint8Array(e.target.result);
-          const wb = XLSX.read(data, { type: "array" });
-          const sheetName = wb.SheetNames[0];
-          const rawJson = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: "" });
-          const normalized = rawJson.map(normalizeRow).filter((r) => r.region || r.division);
-
-          if (normalized.length === 0) {
-            alert("No valid Region or Division rows were detected in the uploaded spreadsheet.");
-            return;
-          }
-
-          const promptedDate = prompt(
-            "Enter the 'As of' date for this database update:",
-            new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })
-          );
-          const asOfDate = cleanTrailingPunctuation(promptedDate) ||
-            new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-
-          const existingIdx = state.snapshots.findIndex((s) => s.asOf.toLowerCase() === asOfDate.toLowerCase());
-          if (existingIdx >= 0) {
-            state.snapshots[existingIdx] = { asOf: asOfDate, rows: normalized };
-            state.activeIndex = existingIdx;
-          } else {
-            state.snapshots.unshift({ asOf: asOfDate, rows: normalized });
-            state.activeIndex = 0;
-          }
-
-          saveSnapshotsToStorage();
-          renderHistoryDropdown();
-          populateRegionFilter();
-          renderTable();
-        } catch (err) {
-          console.error(err);
-          alert("Could not parse the selected file. Please ensure it is a valid .xlsx, .xls, or .csv file.");
-        } finally {
-          el.xlsxFileInput.value = "";
-        }
+        const data = new Uint8Array(e.target.result);
+        const uploadedWb = XLSX.read(data, { type: "array", cellDates: false });
+        recordWorkbookInHistory(uploadedWb, file.name, true, true);
       };
       reader.readAsArrayBuffer(file);
     }
 
-    // Event Listeners
-    document.querySelectorAll(".view-tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".view-tab").forEach((b) => {
-          b.classList.remove("active");
-          b.setAttribute("aria-selected", "false");
+    async function discoverSpreadsheetCandidates() {
+      const candidates = [...PRELOADED_EXCEL_CANDIDATES];
+      try {
+        const dirRes = await fetch("./", { cache: "no-store" });
+        if (dirRes.ok) {
+          const html = await dirRes.text();
+          const hrefRegex = /href=["']([^"']+\.(?:xlsx|xls|csv))["']/gi;
+          let match;
+          while ((match = hrefRegex.exec(html)) !== null) {
+            const found = decodeURIComponent(match[1].replace(/^\.\//, ""));
+            if (!candidates.includes(found)) {
+              candidates.push(found);
+            }
+          }
+        }
+      } catch (_) {
+        // Directory listing is not enabled on all hosts; fallback list still runs
+      }
+      return Array.from(new Set(candidates.filter(Boolean)));
+    }
+
+    async function loadPreloadedWorkbook() {
+      const candidates = await discoverSpreadsheetCandidates();
+      for (const candidate of candidates) {
+        try {
+          const encodedUrl = encodeURI(candidate.startsWith("./") ? candidate : `./${candidate}`);
+          const response = await fetch(encodedUrl, { cache: "no-store" });
+          if (!response.ok) continue;
+
+          const contentType = (response.headers.get("content-type") || "").toLowerCase();
+          if (contentType.includes("text/html")) continue;
+
+          const arrayBuffer = await response.arrayBuffer();
+          const data = new Uint8Array(arrayBuffer);
+          const preloadedWb = XLSX.read(data, { type: "array", cellDates: false });
+          if (!preloadedWb || !Array.isArray(preloadedWb.SheetNames) || preloadedWb.SheetNames.length === 0) {
+            continue;
+          }
+
+          recordWorkbookInHistory(
+            preloadedWb,
+            candidate,
+            false,
+            !isUsingUploadedOverride
+          );
+          return;
+        } catch (err) {
+          console.warn(`Could not load workbook candidate "${candidate}":`, err);
+        }
+      }
+    }
+
+    function extractAsOfDate(wb, fileName = "") {
+      const targetSheets = wb.SheetNames.includes("Field Directory")
+        ? ["Field Directory", ...wb.SheetNames.filter((n) => n !== "Field Directory")]
+        : wb.SheetNames;
+
+      for (const name of targetSheets) {
+        const ws = wb.Sheets[name];
+        if (!ws || !ws["!ref"]) continue;
+        const range = XLSX.utils.decode_range(ws["!ref"]);
+        const maxR = Math.min(range.e.r, 25);
+        const maxC = Math.min(range.e.c, 8);
+
+        for (let r = range.s.r; r <= maxR; r++) {
+          for (let c = range.s.c; c <= maxC; c++) {
+            const raw = ws[XLSX.utils.encode_cell({ r, c })]?.v;
+            if (raw === null || raw === undefined) continue;
+            const cleaned = stripTrailingCommas(String(raw).replace(/\s+/g, " ").trim());
+            const match = cleaned.match(/\bas\s+of\s+(.+)/i);
+            if (match && match[1].trim()) {
+              return `as of ${stripTrailingCommas(match[1].trim())}`;
+            }
+          }
+        }
+      }
+
+      const fileMatch = String(fileName).match(/\bas\s+of\s+(.+?)(?:\.[^.]+)?$/i);
+      if (fileMatch && fileMatch[1].trim()) {
+        return `as of ${stripTrailingCommas(fileMatch[1].trim())}`;
+      }
+
+      return "as of [date]";
+    }
+
+    function renderSheetTabs() {
+      sheetTabs.innerHTML = "";
+      if (!workbook || workbook.SheetNames.length <= 1) return;
+
+      workbook.SheetNames.forEach((name) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `sheet-tab ${name === currentSheetName ? "active" : ""}`;
+        btn.textContent = name;
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".sheet-tab").forEach((t) => t.classList.remove("active"));
+          btn.classList.add("active");
+          loadSheet(name);
         });
-        btn.classList.add("active");
-        btn.setAttribute("aria-selected", "true");
-        state.view = btn.dataset.view;
-        renderTable();
+        sheetTabs.appendChild(btn);
       });
-    });
+    }
 
-    el.historySelect.addEventListener("change", (e) => {
-      state.activeIndex = Number(e.target.value) || 0;
-      populateRegionFilter();
+    function standardizeAssistant(text) {
+      if (!text) return "";
+      return stripTrailingCommas(String(text).replace(/\bAsst\.?(?=\s|$)/gi, "Assistant"));
+    }
+
+    function normalizeRegion(text) {
+      if (!text) return "";
+      return stripTrailingCommas(
+        String(text)
+          .replace(/\bNo\.?\s+/gi, "")
+          .replace(/\s+/g, " ")
+          .trim()
+      );
+    }
+
+    function joinPerLine(items) {
+      return items
+        .flatMap((item) => String(item || "").split(/\s*;\s*|\r?\n/))
+        .map((s) => stripTrailingCommas(s.trim()))
+        .filter(Boolean)
+        .join("\n");
+    }
+
+    function cleanCell(val) {
+      if (val === null || val === undefined) return "";
+      const str = standardizeAssistant(String(val).replace(/\s+/g, " ").trim());
+      if (!str || str === "#VALUE!" || str === "#REF!" || str === "#N/A") return "";
+      return stripTrailingCommas(str);
+    }
+
+    function splitPositionAndName(rawText) {
+      const text = cleanCell(rawText);
+      if (!text) return { Position: "", Name: "" };
+
+      const dashMatch = text.match(/^(.*?)\s*[-–—]\s*(.+)$/);
+      if (dashMatch) {
+        return {
+          Position: standardizeAssistant(dashMatch[1].trim()),
+          Name: standardizeAssistant(dashMatch[2].trim())
+        };
+      }
+      return {
+        Position: "",
+        Name: standardizeAssistant(text)
+      };
+    }
+
+    function getPageRanges(ws, totalRows) {
+      const breaks = [];
+      const rowBreaks = ws["!rowBreaks"] || ws["!breaks"] || [];
+
+      if (Array.isArray(rowBreaks) && rowBreaks.length > 0) {
+        rowBreaks.forEach((brk) => {
+          const rIdx = typeof brk === "number" ? brk : brk?.id;
+          if (typeof rIdx === "number" && rIdx >= 0 && rIdx < totalRows - 1) {
+            breaks.push(rIdx);
+          }
+        });
+      }
+
+      const uniqueBreaks = Array.from(new Set(breaks)).sort((a, b) => a - b);
+      if (uniqueBreaks.length > 0) {
+        const ranges = [];
+        let start = 0;
+        for (const b of uniqueBreaks) {
+          ranges.push([start, b]);
+          start = b + 1;
+        }
+        if (start < totalRows) ranges.push([start, totalRows - 1]);
+        return ranges;
+      }
+
+      const starts = [];
+      for (let r = 0; r < totalRows; r++) {
+        const aVal = cleanCell(ws[XLSX.utils.encode_cell({ r, c: 0 })]?.v);
+        if (/^(REGION\s+(NO\.|I|V|X)|NEGROS ISLAND REGION|CORDILLERA ADMINISTRATIVE REGION|NATIONAL CAPITAL REGION|BANGSAMORO AUTONOMOUS REGION)/i.test(aVal)) {
+          starts.push(r);
+        }
+      }
+      if (starts.length > 1) {
+        const ranges = [];
+        for (let i = 0; i < starts.length; i++) {
+          const s = starts[i];
+          const e = i + 1 < starts.length ? starts[i + 1] - 1 : totalRows - 1;
+          ranges.push([s, e]);
+        }
+        return ranges;
+      }
+
+      return [[0, totalRows - 1]];
+    }
+
+    function getCell(ws, r, c) {
+      return cleanCell(ws[XLSX.utils.encode_cell({ r, c })]?.v);
+    }
+
+    function getRawCell(ws, r, c) {
+      const raw = ws[XLSX.utils.encode_cell({ r, c })]?.v;
+      if (raw === null || raw === undefined) return "";
+      const str = stripTrailingCommas(standardizeAssistant(String(raw).replace(/\r\n?/g, "\n").trim()));
+      if (!str || str === "#VALUE!" || str === "#REF!" || str === "#N/A") return "";
+      return str;
+    }
+
+    function splitCellParts(rawStr) {
+      const baseParts = String(rawStr || "")
+        .replace(/\r\n?/g, "\n")
+        .split(/\n+|\s*;\s*|\s{2,}/)
+        .map((part) => stripTrailingCommas(part.replace(/\s+/g, " ").trim()))
+        .filter(Boolean);
+
+      const expanded = [];
+      for (const part of baseParts) {
+        const tokens = part.split(/\s+/).filter(Boolean);
+        let current = [];
+        let fullWordsInCurrent = 0;
+
+        for (const tok of tokens) {
+          const isMiddleInitial = /^[A-Za-z]\.$/.test(tok);
+          const isConnectorOrSuffix = /^(?:DEL|DELA|DE|LOS|LAS|SAN|STA|STO|JR|SR|II|III|IV)$/i.test(
+            tok.replace(/[.,]/g, "")
+          );
+          const isWord = !isMiddleInitial && /^[A-Za-z'-]{2,}\.?$/.test(tok);
+
+          if (
+            fullWordsInCurrent >= 2 &&
+            isWord &&
+            !isConnectorOrSuffix
+          ) {
+            expanded.push(stripTrailingCommas(current.join(" ")));
+            current = [tok];
+            fullWordsInCurrent = 1;
+          } else {
+            current.push(tok);
+            if (isWord) fullWordsInCurrent += 1;
+          }
+        }
+
+        if (current.length > 0) {
+          expanded.push(stripTrailingCommas(current.join(" ")));
+        }
+      }
+
+      return expanded;
+    }
+
+    function extractStandaloneSdsAsdsRecords(ws, startRow, endRow, regionName, hqAndContact) {
+      const standaloneRecords = [];
+
+      let boundaryRow = endRow + 1;
+      for (let r = startRow; r <= endRow; r++) {
+        const divLabel = getCell(ws, r, 0);
+        if (/^\d+\.\s+/.test(divLabel) || (/^division$/i.test(divLabel) && /^superintendent$/i.test(getCell(ws, r, 2)))) {
+          boundaryRow = r;
+          break;
+        }
+      }
+
+      const sdsList = [];
+      const asdsList = [];
+      const asdsRoleRegex = /\bASDS\b|\bAssistant\s+Schools\s+Division\s+Superintendent\b/i;
+      const sdsRoleRegex = /\bSDS\b|\bSchools\s+Division\s+Superintendent\b/i;
+      const roleOnlyRegex = /^(?:ASDS|SDS|Assistant\s+Schools\s+Division\s+Superintendent|Schools\s+Division\s+Superintendent)$/i;
+
+      for (let r = startRow; r < boundaryRow; r++) {
+        const cellEntries = [];
+        for (let c = 0; c <= 5; c++) {
+          const rawVal = getRawCell(ws, r, c);
+          if (!rawVal) continue;
+          if (c === 0 && /^division$/i.test(getCell(ws, r, 0))) continue;
+          if (/^superintendent$/i.test(getCell(ws, r, 2)) && c === 2) continue;
+
+          for (const part of splitCellParts(rawVal)) {
+            cellEntries.push(part);
+          }
+        }
+
+        const rowHasAsds = cellEntries.some((item) => asdsRoleRegex.test(item));
+        const rowHasSds = !rowHasAsds && cellEntries.some((item) => sdsRoleRegex.test(item));
+
+        if (!rowHasAsds && !rowHasSds) continue;
+
+        for (const item of cellEntries) {
+          if (/(?:assistant\s+regional\s+director|regional\s+director|minister|assistant\s+secretary)/i.test(item)) {
+            continue;
+          }
+          if (roleOnlyRegex.test(item)) continue;
+
+          const cleanedItem = stripTrailingCommas(
+            item
+              .replace(/\s*[-–—]\s*(?:Assistant\s+Schools\s+Division\s+Superintendent|Schools\s+Division\s+Superintendent|ASDS|SDS)\s*$/i, "")
+              .replace(/,\s*(?:Assistant\s+Schools\s+Division\s+Superintendent|Schools\s+Division\s+Superintendent|ASDS|SDS)\s*$/i, "")
+              .replace(/^(?:Assistant\s+Schools\s+Division\s+Superintendent|Schools\s+Division\s+Superintendent|ASDS|SDS)\s*[-–—:,]\s*/i, "")
+              .trim()
+          );
+
+          if (!cleanedItem || roleOnlyRegex.test(cleanedItem)) continue;
+
+          const isAsds = asdsRoleRegex.test(item) || rowHasAsds;
+          const isSds = !isAsds && (sdsRoleRegex.test(item) || rowHasSds);
+
+          if (isAsds) {
+            if (!asdsList.includes(cleanedItem)) asdsList.push(cleanedItem);
+          } else if (isSds) {
+            if (!sdsList.includes(cleanedItem)) sdsList.push(cleanedItem);
+          }
+        }
+      }
+
+      if (sdsList.length > 0 || asdsList.length > 0) {
+        standaloneRecords.push({
+          Category: "Division",
+          Region: regionName,
+          Division: "Regional Office",
+          "Regional Director": "",
+          "Assistant Regional Director": "",
+          Superintendent: joinPerLine(sdsList),
+          "Assistant Superintendent/s": joinPerLine(asdsList),
+          "Headquarters & Contact": hqAndContact
+        });
+      }
+
+      return standaloneRecords;
+    }
+
+    function parsePageBlock(ws, startRow, endRow, isFirstPage) {
+      const records = [];
+
+      let anchorRow = startRow;
+      if (isFirstPage) {
+        let foundAnchor = -1;
+        for (let r = startRow; r <= endRow; r++) {
+          const valA = getCell(ws, r, 0);
+          if (/^REGION\s+(NO\.?\s*)?I\b/i.test(valA)) {
+            foundAnchor = r;
+            break;
+          }
+        }
+        if (foundAnchor === -1) return records;
+        anchorRow = foundAnchor;
+      }
+
+      const regionName = normalizeRegion(getCell(ws, anchorRow, 0));
+
+      const addressParts = [];
+      const contactParts = [];
+      for (let r = anchorRow + 1; r <= Math.min(anchorRow + 5, endRow); r++) {
+        const valA = getCell(ws, r, 0);
+        if (/^division$/i.test(valA)) break;
+        if (valA && !/director|secretary|minister/i.test(valA)) {
+          addressParts.push(stripTrailingCommas(valA.trim()));
+        }
+
+        const valD = getCell(ws, r, 3);
+        if (
+          valD &&
+          !/^telephone\s+numbers/i.test(valD) &&
+          !/^assistant superintendent/i.test(valD)
+        ) {
+          contactParts.push(stripTrailingCommas(valD));
+        }
+      }
+
+      const hqAndContact = stripTrailingCommas(
+        [
+          addressParts.join(", "),
+          contactParts.join(" | ")
+        ]
+          .filter(Boolean)
+          .join(" | ")
+      );
+
+      let divisionHeaderRow = endRow + 1;
+      for (let r = anchorRow; r <= endRow; r++) {
+        const valA = getCell(ws, r, 0);
+        if (/^division$/i.test(valA)) {
+          divisionHeaderRow = r;
+          break;
+        }
+      }
+
+      const candidateOfficerRows = new Set();
+      if (anchorRow + 5 < divisionHeaderRow) candidateOfficerRows.add(anchorRow + 5);
+      if (anchorRow + 6 < divisionHeaderRow) candidateOfficerRows.add(anchorRow + 6);
+
+      for (let r = anchorRow; r < divisionHeaderRow; r++) {
+        const valC = getCell(ws, r, 2);
+        if (/regional director|assistant regional director|minister|assistant secretary/i.test(valC)) {
+          candidateOfficerRows.add(r);
+        }
+      }
+
+      const sortedOfficerRows = Array.from(candidateOfficerRows).sort((a, b) => a - b);
+
+      const rdNames = [];
+      const ardNames = [];
+
+      for (const r of sortedOfficerRows) {
+        const rawC = getCell(ws, r, 2);
+        if (!rawC || /^superintendent$/i.test(rawC)) continue;
+        const { Position, Name } = splitPositionAndName(rawC);
+        if (!Name && !Position) continue;
+
+        if (/assistant\s+regional\s+director|assistant\s+secretary/i.test(Position)) {
+          const formatted = stripTrailingCommas(
+            Position && !/^assistant regional director$/i.test(Position)
+              ? `${Name} (${Position})`
+              : Name
+          );
+          if (formatted) ardNames.push(formatted);
+        } else if (/regional\s+director|minister/i.test(Position)) {
+          const cleanName = stripTrailingCommas(Name);
+          if (cleanName) rdNames.push(cleanName);
+        }
+      }
+
+      if (regionName || rdNames.length || ardNames.length || hqAndContact) {
+        records.push({
+          Category: "Region",
+          Region: regionName,
+          Division: "",
+          "Regional Director": joinPerLine(rdNames),
+          "Assistant Regional Director": joinPerLine(ardNames),
+          Superintendent: "",
+          "Assistant Superintendent/s": "",
+          "Headquarters & Contact": hqAndContact
+        });
+      }
+
+      records.push(...extractStandaloneSdsAsdsRecords(ws, anchorRow + 1, endRow, regionName, hqAndContact));
+
+      let divStartRow = -1;
+      for (let r = anchorRow; r <= endRow; r++) {
+        const valA = getCell(ws, r, 0);
+        const valC = getCell(ws, r, 2);
+        if (/^division$/i.test(valA) && /^superintendent$/i.test(valC)) {
+          divStartRow = r + 1;
+          break;
+        }
+      }
+
+      if (divStartRow !== -1) {
+        let currentDiv = null;
+        for (let r = divStartRow; r <= endRow; r++) {
+          const divLabel = getCell(ws, r, 0);
+          const suptVal = getCell(ws, r, 2);
+          const asdsVal = getCell(ws, r, 3);
+          const hqVal = getCell(ws, r, 4);
+
+          if (/^\d+\.\s+/.test(divLabel)) {
+            if (currentDiv) {
+              records.push(finalizeDivisionRecord(currentDiv, regionName));
+            }
+            currentDiv = {
+              Division: stripTrailingCommas(divLabel.replace(/^\d+\.\s*/, "").trim()),
+              Superintendent: stripTrailingCommas(suptVal),
+              asdsList: asdsVal ? [stripTrailingCommas(asdsVal)] : [],
+              hqList: hqVal ? [stripTrailingCommas(hqVal)] : []
+            };
+          } else if (currentDiv) {
+            if (asdsVal && !/^assistant superintendent/i.test(asdsVal)) {
+              currentDiv.asdsList.push(stripTrailingCommas(asdsVal));
+            }
+            if (hqVal && !/^headquarters/i.test(hqVal) && !/^region\s/i.test(hqVal)) {
+              currentDiv.hqList.push(stripTrailingCommas(hqVal));
+            }
+          }
+        }
+        if (currentDiv) {
+          records.push(finalizeDivisionRecord(currentDiv, regionName));
+        }
+      }
+
+      return records;
+    }
+
+    function parseWorksheetPages(ws) {
+      const ref = ws["!ref"];
+      if (!ref) return [];
+      const range = XLSX.utils.decode_range(ref);
+      const totalRows = range.e.r + 1;
+      const pages = getPageRanges(ws, totalRows);
+      const records = [];
+
+      for (let pIdx = 0; pIdx < pages.length; pIdx++) {
+        const [startRow, endRow] = pages[pIdx];
+        records.push(...parsePageBlock(ws, startRow, endRow, pIdx === 0));
+      }
+
+      return records;
+    }
+
+    function finalizeDivisionRecord(divObj, regionName) {
+      return {
+        Category: "Division",
+        Region: regionName,
+        Division: divObj.Division,
+        "Regional Director": "",
+        "Assistant Regional Director": "",
+        Superintendent: divObj.Superintendent,
+        "Assistant Superintendent/s": joinPerLine(divObj.asdsList),
+        "Headquarters & Contact": stripTrailingCommas(divObj.hqList.join(" | "))
+      };
+    }
+
+    function loadSheet(sheetName) {
+      currentSheetName = sheetName;
+      const ws = workbook.Sheets[sheetName];
+      allParsedRecords = parseWorksheetPages(ws);
+      applyView();
+    }
+
+    function applyView() {
+      sortState = { key: null, direction: "asc" };
+      columnFilters = {};
+
+      if (currentView === "region") {
+        visibleColumns = REGION_COLUMNS;
+        viewRows = allParsedRecords.filter((r) => r.Category === "Region");
+        viewHint.textContent = "Region view: Region → Regional Director → Assistant Regional Director → Headquarters & Contact";
+      } else if (currentView === "division") {
+        visibleColumns = DIVISION_COLUMNS;
+        viewRows = allParsedRecords.filter((r) => r.Category === "Division");
+        viewHint.textContent = "Division view: Region → Division → Superintendent → Assistant Superintendent/s → Headquarters & Contact";
+      } else {
+        visibleColumns = ALL_COLUMNS;
+        viewRows = [...allParsedRecords];
+        viewHint.textContent = "All view: showing extracted Region and Division records";
+      }
+
+      buildDynamicFilters();
+      applySearchSortAndRender();
+    }
+
+    function getRowsMatchingFilters(excludeCol = null) {
+      return viewRows.filter((row) =>
+        Object.entries(columnFilters).every(([col, selectedLowerVal]) => {
+          if (col === excludeCol) return true;
+          const lines = String(row[col] ?? "")
+            .split("\n")
+            .map((line) => line.trim().toLowerCase())
+            .filter(Boolean);
+          return lines.includes(selectedLowerVal);
+        })
+      );
+    }
+
+    function getOptionsForColumn(colName, candidateRows) {
+      return Array.from(
+        new Set(
+          candidateRows
+            .flatMap((row) => String(row[colName] ?? "").split("\n"))
+            .map((val) => stripTrailingCommas(val.trim()))
+            .filter((val) => val.length > 0)
+        )
+      ).sort((a, b) => a.localeCompare(b));
+    }
+
+    function populateSelectOptions(select, colName, uniqueValues) {
+      const currentLower = columnFilters[colName] || "";
+      select.innerHTML = "";
+
+      const allOpt = document.createElement("option");
+      allOpt.value = "";
+      allOpt.textContent = `All ${colName}`;
+      select.appendChild(allOpt);
+
+      let matchedValue = "";
+      uniqueValues.forEach((val) => {
+        const opt = document.createElement("option");
+        opt.value = val;
+        opt.textContent = val;
+        if (val.toLowerCase() === currentLower) {
+          opt.selected = true;
+          matchedValue = val;
+        }
+        select.appendChild(opt);
+      });
+
+      if (!matchedValue) {
+        select.value = "";
+        delete columnFilters[colName];
+      }
+    }
+
+    function refreshFilterDropdowns() {
+      Object.entries(filterSelectMap).forEach(([colName, select]) => {
+        const scopedRows = getRowsMatchingFilters(colName);
+        const options = getOptionsForColumn(colName, scopedRows);
+        populateSelectOptions(select, colName, options);
+      });
+    }
+
+    function buildDynamicFilters() {
+      dynamicFilters.innerHTML = "";
+      filterSelectMap = {};
+      const filterableCols = visibleColumns.filter((col) => !EXCLUDED_FILTER_COLUMNS.has(col));
+
+      filterableCols.forEach((colName) => {
+        const allViewOptions = getOptionsForColumn(colName, viewRows);
+        if (allViewOptions.length === 0) return;
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "field";
+
+        const label = document.createElement("label");
+        label.textContent = `Filter: ${colName}`;
+
+        const select = document.createElement("select");
+        select.className = "col-filter-select";
+
+        populateSelectOptions(select, colName, allViewOptions);
+
+        select.addEventListener("change", (e) => {
+          const val = e.target.value;
+          if (val) {
+            columnFilters[colName] = val.toLowerCase();
+          } else {
+            delete columnFilters[colName];
+          }
+          refreshFilterDropdowns();
+          applySearchSortAndRender();
+        });
+
+        filterSelectMap[colName] = select;
+        wrapper.appendChild(label);
+        wrapper.appendChild(select);
+        dynamicFilters.appendChild(wrapper);
+      });
+    }
+
+    function applySearchSortAndRender() {
+      const query = standardizeAssistant(globalSearch.value.trim()).toLowerCase();
+      const filterMatchedRows = getRowsMatchingFilters(null);
+
+      displayedRows = filterMatchedRows.filter((row) => {
+        if (!query) return true;
+        return visibleColumns.some((col) =>
+          String(row[col] ?? "").toLowerCase().includes(query)
+        );
+      });
+
+      if (sortState.key) {
+        const { key, direction } = sortState;
+        displayedRows.sort((a, b) => {
+          const valA = String(a[key] ?? "").toLowerCase();
+          const valB = String(b[key] ?? "").toLowerCase();
+          if (valA < valB) return direction === "asc" ? -1 : 1;
+          if (valA > valB) return direction === "asc" ? 1 : -1;
+          return 0;
+        });
+      }
+
       renderTable();
-    });
+    }
 
-    el.updateDbBtn.addEventListener("click", () => el.xlsxFileInput.click());
-    el.xlsxFileInput.addEventListener("change", (e) => handleFileUpload(e.target.files[0]));
+    function renderTable() {
+      tableHead.parentElement.setAttribute("data-view", currentView);
+      recordCount.textContent = `Showing ${displayedRows.length} of ${viewRows.length} in ${currentView.toUpperCase()} view (${allParsedRecords.length} total extracted)`;
 
-    el.regionFilter.addEventListener("change", (e) => {
-      state.region = e.target.value;
-      state.division = "";
-      populateDivisionFilter();
-      renderTable();
-    });
+      if (!workbook) {
+        tableHead.innerHTML = "";
+        tableBody.innerHTML = `<tr><td class="empty-state">Upload your Excel file above to extract and filter records.</td></tr>`;
+        return;
+      }
 
-    el.divisionFilter.addEventListener("change", (e) => {
-      state.division = e.target.value;
-      renderTable();
-    });
+      tableHead.innerHTML = `
+        <tr>
+          <th data-col="#">#</th>
+          ${visibleColumns
+            .map((col) => {
+              const arrow =
+                sortState.key === col
+                  ? sortState.direction === "asc"
+                    ? "▲"
+                    : "▼"
+                  : "⇅";
+              return `<th data-col="${escapeHtml(col)}">${escapeHtml(col)}<span class="sort-arrow">${arrow}</span></th>`;
+            })
+            .join("")}
+        </tr>
+      `;
 
-    el.searchFilter.addEventListener("input", (e) => {
-      state.search = e.target.value;
-      renderTable();
-    });
+      tableHead.querySelectorAll("th[data-col]").forEach((th) => {
+        const col = th.getAttribute("data-col");
+        if (col === "#") return;
+        th.addEventListener("click", () => {
+          if (sortState.key === col) {
+            sortState.direction = sortState.direction === "asc" ? "desc" : "asc";
+          } else {
+            sortState.key = col;
+            sortState.direction = "asc";
+          }
+          applySearchSortAndRender();
+        });
+      });
 
-    el.resetFiltersBtn.addEventListener("click", () => {
-      state.region = "";
-      state.division = "";
-      state.search = "";
-      el.regionFilter.value = "";
-      el.searchFilter.value = "";
-      populateDivisionFilter();
-      renderTable();
-    });
+      if (displayedRows.length === 0) {
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="${visibleColumns.length + 1}" class="empty-state">
+              No records match the current view or filters.
+            </td>
+          </tr>
+        `;
+        return;
+      }
 
-    el.exportCsvBtn.addEventListener("click", exportCsv);
+      tableBody.innerHTML = displayedRows
+        .map(
+          (row, idx) => `
+            <tr>
+              <td data-col="#">${idx + 1}</td>
+              ${visibleColumns
+                .map(
+                  (col) =>
+                    `<td data-col="${escapeHtml(col)}">${escapeHtml(row[col] ?? "")}</td>`
+                )
+                .join("")}
+            </tr>
+          `
+        )
+        .join("");
+    }
 
-    // Boot
-    (async function init() {
-      state.snapshots = loadSnapshotsFromStorage();
-      await tryFetchDefaultWorkbook();
-      renderHistoryDropdown();
-      populateRegionFilter();
-      renderTable();
-    })();
+    function exportFilteredCsv() {
+      if (visibleColumns.length === 0 || displayedRows.length === 0) return;
+
+      const escapeCsv = (val) => {
+        const str = stripTrailingCommas(String(val ?? ""));
+        const neutralized = /^[=+\-@]/.test(str) ? `'${str}` : str;
+        return `"${neutralized.replace(/"/g, '""')}"`;
+      };
+
+      const exportHeaders = ["#", ...visibleColumns];
+      const lines = [
+        exportHeaders.map(escapeCsv).join(","),
+        ...displayedRows.map((row, idx) =>
+          [idx + 1, ...visibleColumns.map((col) => row[col])].map(escapeCsv).join(",")
+        )
+      ];
+
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `field-directory-${currentView}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    renderTable();
+    loadHistoryFromStorage();
+    loadPreloadedWorkbook();
   </script>
 </body>
 </html>
