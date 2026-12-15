@@ -99,9 +99,9 @@
       color: #fff;
     }
 
-    .upload-box {
+    .header-box {
       background: var(--surface);
-      border: 2px dashed #cbd5e1;
+      border: 1px solid var(--border);
       border-radius: 10px;
       padding: 1.25rem 1.5rem;
       display: flex;
@@ -110,12 +110,6 @@
       justify-content: space-between;
       gap: 1.25rem;
       margin-bottom: 1.15rem;
-      transition: border-color 0.2s, background-color 0.2s;
-    }
-
-    .upload-box.dragover {
-      border-color: var(--primary);
-      background-color: var(--accent-bg);
     }
 
     .title-block h1 {
@@ -132,7 +126,7 @@
       margin-top: 0.25rem;
     }
 
-    .upload-panel-controls {
+    .history-controls {
       display: flex;
       flex-wrap: wrap;
       gap: 0.75rem;
@@ -192,10 +186,6 @@
 
     .btn-secondary:hover {
       background-color: #cbd5e1;
-    }
-
-    #fileInput {
-      display: none;
     }
 
     .controls {
@@ -410,21 +400,17 @@
       </div>
     </div>
 
-    <div class="upload-box" id="dropZone">
+    <div class="header-box">
       <div class="title-block">
         <h1>DepEd Field Directory</h1>
         <p id="asOfSubtitle">as of [date]</p>
       </div>
-      <div class="upload-panel-controls">
+      <div class="history-controls">
         <div class="history-field">
           <label for="databaseHistorySelect">Database History</label>
           <select id="databaseHistorySelect" aria-label="Switch between loaded databases by as of date">
             <option value="">No databases loaded yet</option>
           </select>
-        </div>
-        <div>
-          <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" />
-          <button type="button" class="btn" id="uploadBtn">Update Database</button>
         </div>
       </div>
     </div>
@@ -505,7 +491,6 @@
     let workbook = null;
     let databaseHistory = [];
     let activeHistoryId = null;
-    let isUsingUploadedOverride = false;
     let currentSheetName = null;
     let currentView = "all";
     let allParsedRecords = [];
@@ -516,10 +501,7 @@
     let columnFilters = {};
     let filterSelectMap = {};
 
-    const fileInput = document.getElementById("fileInput");
-    const uploadBtn = document.getElementById("uploadBtn");
     const databaseHistorySelect = document.getElementById("databaseHistorySelect");
-    const dropZone = document.getElementById("dropZone");
     const asOfSubtitle = document.getElementById("asOfSubtitle");
     const viewButtons = document.querySelectorAll(".view-btn");
     const viewHint = document.getElementById("viewHint");
@@ -532,13 +514,6 @@
     const resetFiltersBtn = document.getElementById("resetFiltersBtn");
     const exportCsvBtn = document.getElementById("exportCsvBtn");
 
-    uploadBtn.addEventListener("click", () => fileInput.click());
-
-    fileInput.addEventListener("change", (e) => {
-      if (e.target.files.length > 0) handleFile(e.target.files[0]);
-      fileInput.value = "";
-    });
-
     databaseHistorySelect.addEventListener("change", (e) => {
       const selectedId = e.target.value;
       if (!selectedId) return;
@@ -546,19 +521,6 @@
       if (entry) {
         activateHistoryEntry(entry);
       }
-    });
-
-    dropZone.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      dropZone.classList.add("dragover");
-    });
-
-    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
-
-    dropZone.addEventListener("drop", (e) => {
-      e.preventDefault();
-      dropZone.classList.remove("dragover");
-      if (e.dataTransfer.files.length > 0) handleFile(e.dataTransfer.files[0]);
     });
 
     viewButtons.forEach((btn) => {
@@ -612,7 +574,6 @@
           sourceLabel: item.sourceLabel,
           asOfLabel: item.asOfLabel,
           dropdownLabel: item.dropdownLabel,
-          isOverride: Boolean(item.isOverride),
           wbBase64: item.wbBase64 || serializeWorkbook(item.wb)
         }));
         localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(serializable));
@@ -636,13 +597,11 @@
             wbBase64: item.wbBase64,
             sourceLabel: item.sourceLabel,
             asOfLabel: item.asOfLabel,
-            dropdownLabel: item.dropdownLabel,
-            isOverride: Boolean(item.isOverride)
+            dropdownLabel: item.dropdownLabel
           }));
 
         if (databaseHistory.length > 0) {
-          const latestOverride = [...databaseHistory].reverse().find((i) => i.isOverride);
-          const initialEntry = latestOverride || databaseHistory[databaseHistory.length - 1];
+          const initialEntry = databaseHistory[databaseHistory.length - 1];
           activateHistoryEntry(initialEntry, false);
           return true;
         }
@@ -688,7 +647,7 @@
       });
     }
 
-    function recordWorkbookInHistory(wb, sourceLabel, isOverride, shouldActivate = true) {
+    function recordWorkbookInHistory(wb, sourceLabel, shouldActivate = true) {
       const asOfLabel = extractAsOfDate(wb, sourceLabel);
       const dropdownLabel = formatDropdownAsOfLabel(asOfLabel, sourceLabel);
       const wbBase64 = serializeWorkbook(wb);
@@ -703,8 +662,7 @@
           wb,
           wbBase64,
           asOfLabel,
-          dropdownLabel,
-          isOverride: databaseHistory[existingIndex].isOverride || isOverride
+          dropdownLabel
         };
         databaseHistory[existingIndex] = entry;
       } else {
@@ -714,8 +672,7 @@
           wbBase64,
           sourceLabel,
           asOfLabel,
-          dropdownLabel,
-          isOverride
+          dropdownLabel
         };
         databaseHistory.push(entry);
       }
@@ -732,7 +689,6 @@
     function activateHistoryEntry(entry, persist = true) {
       workbook = entry.wb;
       activeHistoryId = entry.id;
-      isUsingUploadedOverride = entry.isOverride;
       asOfSubtitle.textContent = entry.asOfLabel;
       if (persist) saveHistoryToStorage();
       renderDatabaseHistoryDropdown();
@@ -742,16 +698,6 @@
         ? "Field Directory"
         : workbook.SheetNames[0];
       loadSheet(preferredSheet);
-    }
-
-    function handleFile(file) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const data = new Uint8Array(e.target.result);
-        const uploadedWb = XLSX.read(data, { type: "array", cellDates: false });
-        recordWorkbookInHistory(uploadedWb, file.name, true, true);
-      };
-      reader.readAsArrayBuffer(file);
     }
 
     async function discoverSpreadsheetCandidates() {
@@ -793,12 +739,7 @@
             continue;
           }
 
-          recordWorkbookInHistory(
-            preloadedWb,
-            candidate,
-            false,
-            !isUsingUploadedOverride
-          );
+          recordWorkbookInHistory(preloadedWb, candidate, true);
           return;
         } catch (err) {
           console.warn(`Could not load workbook candidate "${candidate}":`, err);
@@ -1419,7 +1360,7 @@
 
       if (!workbook) {
         tableHead.innerHTML = "";
-        tableBody.innerHTML = `<tr><td class="empty-state">Upload your Excel file above to extract and filter records.</td></tr>`;
+        tableBody.innerHTML = `<tr><td class="empty-state">Add your Excel workbook to the repository and set PRELOADED_EXCEL_FILE to display records.</td></tr>`;
         return;
       }
 
